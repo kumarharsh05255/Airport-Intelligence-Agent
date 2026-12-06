@@ -38,14 +38,6 @@ ai-airport-intelligence-agent/
 
 ---
 
-## 🖥️ Dashboard Preview
-
-![Airport Intelligence Agent Dashboard](./assets/dashboard.png)
-
-The dashboard provides airport selection, intelligence categories, and a conversational interface for querying the AI airport agent.
-
----
-
 # 🏗️ System Architecture
 
 ```mermaid
