@@ -1,3 +1,5 @@
+
+import json
 import os
 
 import requests
@@ -23,45 +25,31 @@ def airport_news(airport_code: str) -> dict:
     if not airport_code:
         return {"error": "Airport code is required."}
 
-    airport_names = {
-        "DEL": "Indira Gandhi International Airport Delhi",
-        "BOM": "Chhatrapati Shivaji Maharaj International Airport Mumbai",
-        "BLR": "Kempegowda International Airport Bengaluru",
-        "HYD": "Rajiv Gandhi International Airport Hyderabad",
-        "MAA": "Chennai International Airport",
-        "CCU": "Netaji Subhas Chandra Bose International Airport Kolkata",
-        "COK": "Cochin International Airport Kochi",
-        "AMD": "Sardar Vallabhbhai Patel International Airport Ahmedabad",
-        "PNQ": "Pune International Airport",
-        "JAI": "Jaipur International Airport",
-        "LKO": "Chaudhary Charan Singh International Airport Lucknow",
-        "IXC": "Chandigarh International Airport",
-        "SXR": "Sheikh ul-Alam International Airport Srinagar",
-        "PAT": "Jay Prakash Narayan International Airport Patna",
-        "GAU": "Lokpriya Gopinath Bordoloi International Airport Guwahati",
-        "TRV": "Trivandrum International Airport",
-        "IXB": "Bagdogra Airport",
-        "BBI": "Biju Patnaik International Airport Bhubaneswar",
-        "GOX": "Manohar International Airport Goa",
-        "VNS": "Lal Bahadur Shastri International Airport Varanasi",
-    }
+    try:
+        # Get airport details from the shared reference file.
+        with open("airports.json", "r", encoding="utf-8") as file:
+            airports = json.load(file)
 
-    airport_name = airport_names.get(airport_code)
+        airport = next(
+            (a for a in airports if a["code"] == airport_code),
+            None
+        )
 
-    if not airport_name:
-        return {
-            "error": f"Airport code '{airport_code}' is not supported."
+        if not airport:
+            return {
+                "error": f"Airport code '{airport_code}' not found."
+            }
+
+        airport_name = f"{airport['name']} {airport['city']}"
+
+        params = {
+            "q": f'"{airport_name}"',
+            "language": "en",
+            "sortBy": "publishedAt",
+            "pageSize": 10,
+            "apiKey": API_KEY,
         }
 
-    params = {
-        "q": f'"{airport_name}"',
-        "language": "en",
-        "sortBy": "publishedAt",
-        "pageSize": 10,
-        "apiKey": API_KEY,
-    }
-
-    try:
         response = requests.get(
             BASE_URL,
             params=params,
@@ -94,12 +82,11 @@ def airport_news(airport_code: str) -> dict:
             "articles": articles,
         }
 
+    except FileNotFoundError:
+        return {"error": "airports.json was not found."}
+
     except requests.RequestException as e:
-        return {
-            "error": f"News API request failed: {str(e)}"
-        }
+        return {"error": f"News API request failed: {str(e)}"}
 
     except Exception as e:
-        return {
-            "error": f"Unexpected error: {str(e)}"
-        }
+        return {"error": f"Unexpected error: {str(e)}"}
